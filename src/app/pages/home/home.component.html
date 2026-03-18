@@ -1,0 +1,40 @@
+<div class="hero-section text-center text-white d-flex align-items-center justify-content-center flex-column"
+    style="min-height: 60vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container py-5">
+        <h1 class="display-3 fw-bold mb-4">Build Your Perfect Biodata</h1>
+        <p class="lead mb-5 fs-4">Create stunning, professional resumes and biodata in minutes. Stand out from the crowd
+            with our beautiful templates.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a class="btn btn-light btn-lg text-primary fw-bold rounded-pill px-5 py-3 shadow"
+                href="#templates-section">Explore Templates</a>
+            <a routerLink="/signup" class="btn btn-outline-light btn-lg fw-bold rounded-pill px-5 py-3">Get Started
+                Free</a>
+        </div>
+    </div>
+</div>
+
+<!-- Templates Section -->
+<div id="templates-section" class="container py-5 mt-4">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold text-dark">Select a Template</h2>
+        <p class="text-muted fs-5">Choose from our professionally designed templates to get started.</p>
+    </div>
+
+    <div class="row g-5">
+        <div class="col-md-4" *ngFor="let tpl of templates">
+            <div class="card h-100 shadow-sm template-card border-0 rounded-4 overflow-hidden">
+                <img [src]="tpl.image" [alt]="tpl.name" class="card-img-top bg-light"
+                    style="height: 300px; object-fit: cover;">
+                <div class="card-body d-flex flex-column p-4">
+                    <h4 class="card-title fw-bold">{{tpl.name}}</h4>
+                    <p class="card-text text-muted flex-grow-1">{{tpl.description}}</p>
+                    <button (click)="useTemplate(tpl.id)" class="btn btn-primary w-100 fw-bold rounded-pill mt-3 py-2">
+                        Use Template
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<app-moble-outer-footer>   </app-moble-outer-footer>

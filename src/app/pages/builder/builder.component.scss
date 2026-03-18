@@ -1,0 +1,25 @@
+.font-serif {
+    font-family: "Georgia", serif;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .preview-container,
+    .preview-container * {
+        visibility: visible;
+    }
+
+    .preview-container {
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform: scale(1) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        box-shadow: none !important;
+    }
+}

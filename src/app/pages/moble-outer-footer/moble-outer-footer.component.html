@@ -1,0 +1,34 @@
+<!-- Mobile Bottom Navbar -->
+<nav class="d-md-none position-fixed bottom-0 start-0 w-100 d-flex justify-content-around align-items-center p-2 shadow-sm rounded-top bg-white bg-opacity-75" style="backdrop-filter: blur(10px); z-index: 1050;">
+  
+  <!-- Home Button -->
+  <a href="#" class="d-flex flex-column align-items-center justify-content-center text-white text-decoration-none px-3 py-2 rounded" 
+     style="background: linear-gradient(135deg, #003466, #1a4b84); transition: transform 0.2s;" 
+     (mousedown)="scaleDown($event)" (mouseup)="scaleUp($event)">
+    <i class="material-symbols-outlined">home</i>
+    <small class="mt-1 fw-semibold">Home</small>
+  </a>
+
+  <!-- Templates Button -->
+  <a href="#" class="d-flex flex-column align-items-center justify-content-center text-secondary text-decoration-none px-3 py-2" 
+     style="transition: color 0.2s;" 
+     (mouseenter)="hoverColor($event, '#1A4B84')" (mouseleave)="hoverColor($event, '#424750')">
+    <i class="material-symbols-outlined">style</i>
+    <small class="mt-1 fw-semibold">Templates</small>
+  </a>
+
+  <!-- Profile Button -->
+  <a href="#" class="d-flex flex-column align-items-center justify-content-center text-secondary text-decoration-none px-3 py-2" 
+     style="transition: color 0.2s;" 
+     (mouseenter)="hoverColor($event, '#1A4B84')" (mouseleave)="hoverColor($event, '#424750')">
+    <i class="material-symbols-outlined">person</i>
+    <small class="mt-1 fw-semibold">Profile</small>
+  </a>
+</nav>
+
+<!-- Floating Action Button -->
+<button class="btn position-fixed rounded-circle d-flex align-items-center justify-content-center shadow-lg" 
+        style="width:56px; height:56px; bottom:90px; right:24px; background-color:#003466; color:white; z-index:1040; transition: transform 0.2s;" 
+        (mouseenter)="rotateIcon($event)" (mouseleave)="resetIcon($event)" (mousedown)="scaleDown($event)" (mouseup)="scaleUp($event)">
+  <span class="material-symbols-outlined" #fabIcon>add</span>
+</button>
