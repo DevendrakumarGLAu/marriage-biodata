@@ -1,113 +1,169 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormArray } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { BiodataService } from '../../core/services/biodata.service';
 
 @Component({
   selector: 'app-builder',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: 'builder.component.html',
-  styleUrls: ['./builder.component.scss']
+  templateUrl: './builder.component.html'
 })
 export class BuilderComponent implements OnInit {
-  private fb = inject(FormBuilder);
-  private route = inject(ActivatedRoute);
-  private biodataService = inject(BiodataService);
 
-  templateId: string = 'modern';
-  isSubmitting = false;
-  submitMessage = '';
+  templateId: string = 'resume';
+  biodataForm!: FormGroup;
+  userId: number = 1;
+  livePreview: string = '';
 
-  biodataForm: FormGroup = this.fb.group({
-    personalDetails: this.fb.group({
-      fullName: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      phone: [''],
-      address: ['']
-    }),
-    education: this.fb.array([this.createEducationGroup()]),
-    experience: this.fb.array([this.createExperienceGroup()]),
-    skills: [''],
-    summary: ['']
-  });
+  constructor(private fb: FormBuilder, private route: ActivatedRoute,
+    private biodataService: BiodataService
+  ) { }
+
+  // CONFIGS
+  resumeConfig = [
+    {
+      section: 'Personal Details',
+      key: 'personal',
+      type: 'group',
+      fields: [
+        { key: 'name', label: 'Full Name' },
+        { key: 'email', label: 'Email' },
+        { key: 'phone', label: 'Phone' }
+      ]
+    }
+  ];
+
+  marriageConfig = [
+    {
+      section: 'Personal Info',
+      key: 'personal',
+      type: 'group',
+      fields: [
+        { key: 'name', label: 'Name' },
+        { key: 'dob', label: 'Date of Birth' },
+        { key: 'height', label: 'Height' },
+        { key: 'religion', label: 'Religion' },
+        { key: 'photo', label: 'Photo', type: 'file' }
+      ]
+    },
+    {
+      section: 'Family',
+      key: 'family',
+      type: 'group',
+      fields: [
+        { key: 'father', label: 'Father' },
+        { key: 'mother', label: 'Mother' }
+      ]
+    }
+  ];
+
+  formConfig: any[] = [];
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
-      this.templateId = params.get('templateId') || 'modern';
+    this.route.queryParams.subscribe(params => {
+      this.templateId = params['type'] || 'resume';
+      this.formConfig = this.templateId === 'marriage'
+        ? this.marriageConfig
+        : this.resumeConfig;
+
+
+      this.buildForm();
     });
+
   }
 
-  // Getters for template convenience
-  get pDetails() { return this.biodataForm.get('personalDetails') as FormGroup; }
-  get educationArray() { return this.biodataForm.get('education') as FormArray; }
-  get experienceArray() { return this.biodataForm.get('experience') as FormArray; }
+  buildForm() {
+    const group: any = {};
 
-  get educationControls() { return this.educationArray.controls as FormGroup[]; }
-  get experienceControls() { return this.experienceArray.controls as FormGroup[]; }
+    this.formConfig.forEach(section => {
+      if (section.type === 'group') {
+        const g: any = {};
+        section.fields.forEach((field: any) => g[field.key] = ['']);
+        group[section.key] = this.fb.group(g);
+      }
 
-  createEducationGroup(): FormGroup {
-    return this.fb.group({
-      degree: [''],
-      institution: [''],
-      year: ['']
-    });
-  }
-
-  createExperienceGroup(): FormGroup {
-    return this.fb.group({
-      company: [''],
-      role: [''],
-      duration: ['']
-    });
-  }
-
-  addEducation(): void {
-    this.educationArray.push(this.createEducationGroup());
-  }
-
-  removeEducation(index: number): void {
-    if (this.educationArray.length > 1) {
-      this.educationArray.removeAt(index);
-    }
-  }
-
-  addExperience(): void {
-    this.experienceArray.push(this.createExperienceGroup());
-  }
-
-  removeExperience(index: number): void {
-    if (this.experienceArray.length > 1) {
-      this.experienceArray.removeAt(index);
-    }
-  }
-
-  onSubmit(): void {
-    if (this.biodataForm.invalid) {
-      this.biodataForm.markAllAsTouched();
-      return;
-    }
-
-    this.isSubmitting = true;
-    this.submitMessage = '';
-
-    const payload = {
-      ...this.biodataForm.value,
-      templateId: this.templateId
-    };
-
-    this.biodataService.saveBiodata(payload).subscribe({
-      next: (res) => {
-        this.isSubmitting = false;
-        if (res.success) {
-          this.submitMessage = res.message;
-          setTimeout(() => this.submitMessage = '', 5000);
-        }
-      },
-      error: () => {
-        this.isSubmitting = false;
+      if (section.type === 'array') {
+        group[section.key] = this.fb.array([this.createArrayItem(section)]);
       }
     });
+
+    this.biodataForm = this.fb.group(group);
+
   }
+
+  createArrayItem(section: any): FormGroup {
+    const g: any = {};
+    section.fields.forEach((field: any) => g[field.key] = ['']);
+    return this.fb.group(g);
+  }
+
+  getFormArray(key: string): FormArray {
+    return this.biodataForm.get(key) as FormArray;
+  }
+
+  addItem(section: any) {
+    this.getFormArray(section.key).push(this.createArrayItem(section));
+  }
+
+  removeItem(section: any, index: number) {
+    this.getFormArray(section.key).removeAt(index);
+  }
+
+  onFileChange(event: any, sectionKey: string, fieldKey: string) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.biodataForm.get(sectionKey)?.get(fieldKey)?.setValue(reader.result);
+    };
+    reader.readAsDataURL(file);
+
+  }
+
+  // 🔥 PAYLOAD
+  getPayload() {
+    return {
+      user_id: this.userId,
+      template_id: this.templateId,
+      data: this.biodataForm.value
+    };
+  }
+
+  // 👁 SERVER PREVIEW
+  previewServer() {
+    this.biodataService.previewHtml(this.getPayload()).subscribe({
+      next: html => {
+        const win = window.open();
+        win?.document.write(html);
+      },
+      error: err => console.error('Preview Error', err)
+    });
+  }
+
+  // 💾 SAVE BIODATA
+  saveData() {
+    this.biodataService.saveBiodata(this.getPayload()).subscribe({
+      next: res => alert('Biodata saved successfully!'),
+      error: err => console.error('Save Error', err)
+    });
+  }
+
+  // 📄 DOWNLOAD PDF
+  downloadPdf() {
+    this.biodataService.previewPdf(this.getPayload()).subscribe({
+      next: blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `biodata_${this.userId}.pdf`;
+        a.click();
+      },
+      error: err => console.error('PDF Error', err)
+    });
+  }
+
 }

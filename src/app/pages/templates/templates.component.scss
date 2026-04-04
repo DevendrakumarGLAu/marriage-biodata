@@ -1,0 +1,24 @@
+.template-card {
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+.template-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+.template-img {
+  height: 260px;
+  object-fit: cover;
+  opacity: 0.95;
+}
+
+button.active {
+  background-color: #000;
+  color: #fff;
+}
+
+.badge {
+  text-transform: capitalize;
+}

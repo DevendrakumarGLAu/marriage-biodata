@@ -1,52 +1,75 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { TEMPLATES } from '../home/home.component';
+
+export interface Template {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  type: 'resume' | 'marriage';
+}
 
 @Component({
   selector: 'app-templates',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <div class="bg-light min-vh-100 py-5">
-      <div class="container pt-4">
-        <div class="text-center mb-5">
-          <h1 class="display-4 fw-bold">All Templates</h1>
-          <p class="lead text-muted">Browse our full collection of premium resume and biodata designs.</p>
-        </div>
-        
-        <div class="row g-5">
-          <div class="col-lg-4 col-md-6" *ngFor="let tpl of templates">
-            <div class="card h-100 shadow-sm template-card border-0 rounded-4 overflow-hidden">
-              <img [src]="tpl.image" [alt]="tpl.name" class="card-img-top bg-secondary" style="height: 300px; object-fit: cover; opacity: 0.9;">
-              <div class="card-body d-flex flex-column p-4 bg-white">
-                <h4 class="card-title fw-bold text-dark">{{tpl.name}}</h4>
-                <p class="card-text text-muted flex-grow-1">{{tpl.description}}</p>
-                <button (click)="useTemplate(tpl.id)" class="btn btn-outline-primary border-2 fw-bold rounded-pill mt-3 py-2 w-100">
-                  Preview & Use
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .template-card {
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-    .template-card:hover {
-      transform: translateY(-10px);
-      box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
-    }
-  `]
+  templateUrl: './templates.component.html',
+  styleUrls: ['./templates.component.scss']
 })
 export class TemplatesComponent {
-  templates = TEMPLATES;
+
   private router = inject(Router);
 
-  useTemplate(id: string): void {
-    this.router.navigate(['/builder', id]);
+  // 🔹 TEMPLATE LIST (Resume + Marriage)
+  templates: Template[] = [
+    {
+      id: 'modern',
+      name: 'Modern Resume',
+      description: 'Clean and professional resume layout.',
+      image: 'assets/resume1.jpg',
+      type: 'resume'
+    },
+    {
+      id: 'classic',
+      name: 'Classic Resume',
+      description: 'Traditional resume format.',
+      image: 'assets/resume2.jpg',
+      type: 'resume'
+    },
+    {
+      id: 'marriage1',
+      name: 'Simple Marriage Biodata',
+      description: 'Elegant biodata for matrimonial purposes.',
+      image: 'assets/marriage1.jpg',
+      type: 'marriage'
+    },
+    {
+      id: 'marriage2',
+      name: 'Premium Marriage Biodata',
+      description: 'Stylish and detailed biodata design.',
+      image: 'assets/marriage2.jpg',
+      type: 'marriage'
+    }
+  ];
+
+  selectedType: 'all' | 'resume' | 'marriage' = 'all';
+
+  // 🔹 FILTERED LIST
+  get filteredTemplates(): Template[] {
+    if (this.selectedType === 'all') return this.templates;
+    return this.templates.filter(t => t.type === this.selectedType);
+  }
+
+  // 🔹 NAVIGATE WITH TYPE
+  useTemplate(tpl: Template): void {
+    this.router.navigate(['/builder', tpl.id], {
+      queryParams: { type: tpl.type }
+    });
+  }
+
+  // 🔹 FILTER BUTTON
+  filter(type: 'all' | 'resume' | 'marriage') {
+    this.selectedType = type;
   }
 }

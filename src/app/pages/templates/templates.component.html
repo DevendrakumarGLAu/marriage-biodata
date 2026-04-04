@@ -1,0 +1,70 @@
+<div class="bg-light min-vh-100 py-5">
+  <div class="container pt-4">
+
+    <!-- HEADER -->
+    <div class="text-center mb-5">
+      <h1 class="display-4 fw-bold">All Templates</h1>
+      <p class="lead text-muted">
+        Browse resume and marriage biodata designs.
+      </p>
+    </div>
+
+    <!-- FILTER BUTTONS -->
+    <div class="text-center mb-4">
+      <button class="btn btn-outline-dark me-2"
+              [class.active]="selectedType==='all'"
+              (click)="filter('all')">All</button>
+
+      <button class="btn btn-outline-primary me-2"
+              [class.active]="selectedType==='resume'"
+              (click)="filter('resume')">Resume</button>
+
+      <button class="btn btn-outline-success"
+              [class.active]="selectedType==='marriage'"
+              (click)="filter('marriage')">Marriage Biodata</button>
+    </div>
+
+    <!-- TEMPLATE CARDS -->
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6"
+           *ngFor="let tpl of filteredTemplates">
+
+        <div class="card template-card h-100 border-0 rounded-4 overflow-hidden">
+
+          <!-- IMAGE -->
+          <img [src]="tpl.image"
+               [alt]="tpl.name"
+               class="card-img-top template-img">
+
+          <!-- BODY -->
+          <div class="card-body d-flex flex-column p-4 bg-white">
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h5 class="fw-bold mb-0">{{tpl.name}}</h5>
+
+              <span class="badge"
+                    [ngClass]="{
+                      'bg-primary': tpl.type==='resume',
+                      'bg-success': tpl.type==='marriage'
+                    }">
+                {{tpl.type}}
+              </span>
+            </div>
+
+            <p class="text-muted flex-grow-1">
+              {{tpl.description}}
+            </p>
+
+            <button (click)="useTemplate(tpl)"
+                    class="btn btn-outline-primary rounded-pill fw-bold mt-3 w-100">
+              Preview & Use
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

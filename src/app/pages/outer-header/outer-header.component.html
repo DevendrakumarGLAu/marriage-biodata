@@ -1,0 +1,96 @@
+<nav class="navbar navbar-expand-lg sticky-top premium-navbar">
+  <div class="container">
+
+<!-- Logo -->
+<a class="navbar-brand fw-bold fs-4 d-flex align-items-center" routerLink="/">
+  <span class="logo-dot me-2"></span>
+  BioBuilder
+</a>
+
+<!-- Mobile Toggle -->
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPremium">
+  <span class="navbar-toggler-icon"></span>
+</button>
+
+<div class="collapse navbar-collapse" id="navbarPremium">
+
+  <!-- Center Links -->
+  <ul class="navbar-nav mx-auto gap-lg-4 text-center">
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/" routerLinkActive="active">Home</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/templates" routerLinkActive="active">Templates</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/pricing" routerLinkActive="active">Pricing</a>
+    </li>
+  </ul>
+
+  <!-- Right Side -->
+  <div class="d-flex align-items-center gap-3">
+
+    <!-- Not Logged In -->
+    <ng-container *ngIf="!isAuthenticated">
+      <a routerLink="/login" class="nav-link fw-semibold">Sign in</a>
+      <a routerLink="/signup" class="btn btn-gradient px-4 rounded-pill">Get Started</a>
+    </ng-container>
+
+    <!-- Logged In -->
+    <ng-container *ngIf="isAuthenticated">
+
+      <!-- Avatar Dropdown -->
+      <div class="dropdown">
+        <button class="btn avatar-btn dropdown-toggle" data-bs-toggle="dropdown">
+
+          <!-- Avatar -->
+          <div class="avatar-circle">
+            U
+          </div>
+
+        </button>
+
+        <!-- Dropdown Menu -->
+        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2">
+
+          <li class="dropdown-header fw-semibold text-muted small">
+            My Account
+          </li>
+
+          <li>
+            <a class="dropdown-item" routerLink="/dashboard">
+              Dashboard
+            </a>
+          </li>
+
+          <li>
+            <a class="dropdown-item" routerLink="/profile">
+              Profile Settings
+            </a>
+          </li>
+
+          <li>
+            <a class="dropdown-item" routerLink="/billing">
+              Billing
+            </a>
+          </li>
+
+          <li><hr class="dropdown-divider"></li>
+
+          <li>
+            <button (click)="logout()" class="dropdown-item text-danger">
+              Logout
+            </button>
+          </li>
+
+        </ul>
+      </div>
+
+    </ng-container>
+
+  </div>
+</div>
+
+
+  </div>
+</nav>

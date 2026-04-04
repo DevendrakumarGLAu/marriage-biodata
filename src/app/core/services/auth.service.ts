@@ -1,49 +1,73 @@
-import { Injectable, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+
+interface SignupPayload {
+  name: string;
+  email: string;
+  password: string;
+}
+
+interface LoginPayload {
+  username: string;
+  password: string;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly TOKEN_KEY = 'auth_token';
-  
-  // Signal to hold auth state reactively
-  isAuthenticated = signal<boolean>(this.hasToken());
+  private baseUrl = `${environment.apiUrl}/marriage`;
 
-  constructor(private router: Router) {}
+  constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {}
+  private authState = new BehaviorSubject<boolean>(
+    this.hasToken()
+  );
 
   private hasToken(): boolean {
-    if (typeof localStorage !== 'undefined') {
-      return !!localStorage.getItem(this.TOKEN_KEY);
+    if (isPlatformBrowser(this.platformId)) {
+      return !!localStorage.getItem('access_token');
     }
     return false;
   }
-
-  login(username: string): void {
-    // Mock login, storing a dummy token
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(this.TOKEN_KEY, `token_for_${username}`);
-      this.isAuthenticated.set(true);
-    }
+  signup(payload: SignupPayload): Observable<any> {
+    return this.http.post(`${this.baseUrl}/signup`, payload);
   }
 
-  signup(username: string): void {
-    // Mock signup
-    this.login(username);
+  login(payload: LoginPayload): Observable<any> {
+    return this.http.post(`${this.baseUrl}/login`, payload);
   }
 
   logout(): void {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(this.TOKEN_KEY);
-      this.isAuthenticated.set(false);
-      this.router.navigate(['/login']);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
     }
   }
 
-  getToken(): string | null {
-    if (typeof localStorage !== 'undefined') {
-      return localStorage.getItem(this.TOKEN_KEY);
+  getUser(): any {
+    if (isPlatformBrowser(this.platformId)) {
+      const user = localStorage.getItem('user');
+      return user ? JSON.parse(user) : null;
     }
     return null;
+  }
+
+   setUser(token: string, userId: number) {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('access_token', token);
+      localStorage.setItem('user_id', userId.toString());
+
+      this.authState.next(true); // 🔥 update UI instantly
+    }
+  }
+
+  get isAuthenticated(): boolean {
+    if (isPlatformBrowser(this.platformId)) {
+      return !!localStorage.getItem('token');
+    }
+    return false; // server-side defaults to false
   }
 }

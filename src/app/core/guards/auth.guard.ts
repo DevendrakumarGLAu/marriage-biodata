@@ -6,10 +6,9 @@ export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: R
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (authService.isAuthenticated()) {
+  if (authService.isAuthenticated) {   // use it as a property
     return true;
   }
 
-  // Redirect to login, optionally passing the return URL
   return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };

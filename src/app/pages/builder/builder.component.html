@@ -1,246 +1,126 @@
-<div class="container-fluid py-4 min-vh-100 bg-light">
-    <div class="row g-4 h-100">
-        <!-- Form Section (Left Side) -->
-        <div class="col-lg-6">
-            <div class="card shadow-sm border-0 rounded-4">
-                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0 fw-bold text-primary">Biodata Form</h4>
-                    <span class="badge bg-primary rounded-pill">Template: {{templateId | titlecase}}</span>
-                </div>
-                <div class="card-body p-4" style="max-height: 80vh; overflow-y: auto;">
-
-                    <div *ngIf="submitMessage" class="alert alert-success d-flex align-items-center mb-4" role="alert">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
-                            class="bi bi-check-circle-fill me-2" viewBox="0 0 16 16">
-                            <path
-                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
-                        </svg>
-                        <div>{{submitMessage}}</div>
-                    </div>
-
-                    <form [formGroup]="biodataForm" (ngSubmit)="onSubmit()">
-
-                        <!-- Personal Details -->
-                        <h5 class="fw-bold text-secondary mb-3 mt-2 border-bottom pb-2">Personal Details</h5>
-                        <div formGroupName="personalDetails" class="row g-3 mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label">Full Name</label>
-                                <input type="text" class="form-control" formControlName="fullName"
-                                    placeholder="e.g. John Doe"
-                                    [ngClass]="{'is-invalid': pDetails.get('fullName')?.invalid && pDetails.get('fullName')?.touched}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Email</label>
-                                <input type="email" class="form-control" formControlName="email"
-                                    placeholder="john@example.com"
-                                    [ngClass]="{'is-invalid': pDetails.get('email')?.invalid && pDetails.get('email')?.touched}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Phone</label>
-                                <input type="text" class="form-control" formControlName="phone"
-                                    placeholder="+1 234 567 8900">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Address</label>
-                                <input type="text" class="form-control" formControlName="address"
-                                    placeholder="City, Country">
+<div class="container-fluid py-4">
+    <div class="row g-4 align-items-start">
+        <!-- FORM -->
+        <div class="col-12 col-lg-6">
+            <div class="card p-4 shadow-sm">
+                <h4 class="mb-3 text-primary">
+                    {{ templateId === 'marriage' ? 'Marriage Biodata' : 'Resume Builder' }}
+                </h4>
+                <form [formGroup]="biodataForm">
+                    <div *ngFor="let section of formConfig" class="mb-4">
+                        <h5 class="border-bottom pb-2">{{ section.section }}</h5>
+                        <!-- GROUP -->
+                        <div *ngIf="section.type === 'group'" [formGroupName]="section.key">
+                            <div class="row">
+                                <div class="col-md-6 mb-3" *ngFor="let field of section.fields">
+                                    <label class="form-label fw-semibold">{{ field.label }}</label>
+                                    <!-- FILE -->
+                                    <input *ngIf="field.type === 'file'" type="file" class="form-control"
+                                        (change)="onFileChange($event, section.key, field.key)">
+                                    <!-- TEXT -->
+                                    <input *ngIf="!field.type || field.type === 'text'" class="form-control"
+                                        [formControlName]="field.key" [placeholder]="'Enter ' + field.label">
+                                </div>
                             </div>
                         </div>
-
-                        <!-- Education (Simplified entry) -->
-                        <h5 class="fw-bold text-secondary mb-3 mt-4 border-bottom pb-2">Education</h5>
-                        <div formArrayName="education">
-                            <div *ngFor="let edu of educationControls; let i=index" [formGroupName]="i"
-                                class="row g-3 mb-3 p-3 bg-light rounded-3 border position-relative">
-                                <button *ngIf="educationControls.length > 1" type="button"
-                                    class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2"
-                                    style="width: 32px; height: 32px; padding: 0;"
-                                    (click)="removeEducation(i)">&times;</button>
-                                <div class="col-md-5">
-                                    <label class="form-label">Degree/Certificate</label>
-                                    <input class="form-control form-control-sm" formControlName="degree"
-                                        placeholder="e.g. B.Sc Computer Science">
+                        <!-- ARRAY -->
+                        <div *ngIf="section.type === 'array'" [formArrayName]="section.key">
+                            <div *ngFor="let item of getFormArray(section.key).controls; let i = index"
+                                [formGroupName]="i" class="p-3 mb-3 bg-light rounded shadow-sm">
+                                <div class="fw-bold text-danger mb-2">
+                                    {{ section.section }} {{ i + 1 }}
                                 </div>
-                                <div class="col-md-5">
-                                    <label class="form-label">Institution</label>
-                                    <input class="form-control form-control-sm" formControlName="institution"
-                                        placeholder="e.g. University Name">
+                                <div class="row g-3">
+                                    <div class="col-md-6" *ngFor="let field of section.fields">
+                                        <label class="form-label">{{ field.label }}</label>
+                                        <!-- SELECT -->
+                                        <select *ngIf="field.type === 'select'" class="form-select"
+                                            [formControlName]="field.key">
+                                            <option value="">Select {{ field.label }}</option>
+                                            <option *ngFor="let opt of field.options" [value]="opt">
+                                                {{ opt }}
+                                            </option>
+                                        </select>
+                                        <!-- INPUT -->
+                                        <input *ngIf="!field.type || field.type !== 'select'" class="form-control"
+                                            [formControlName]="field.key">
+                                    </div>
                                 </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">Year</label>
-                                    <input class="form-control form-control-sm" formControlName="year"
-                                        placeholder="2023">
-                                </div>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-primary fw-bold"
-                                (click)="addEducation()">+ Add Education</button>
-                        </div>
-
-                        <!-- Experience -->
-                        <h5 class="fw-bold text-secondary mb-3 mt-4 border-bottom pb-2">Work Experience</h5>
-                        <div formArrayName="experience">
-                            <div *ngFor="let exp of experienceControls; let i=index" [formGroupName]="i"
-                                class="row g-3 mb-3 p-3 bg-light rounded-3 border position-relative">
-                                <button *ngIf="experienceControls.length > 1" type="button"
-                                    class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2"
-                                    style="width: 32px; height: 32px; padding: 0;"
-                                    (click)="removeExperience(i)">&times;</button>
-                                <div class="col-md-5">
-                                    <label class="form-label">Role/Title</label>
-                                    <input class="form-control form-control-sm" formControlName="role"
-                                        placeholder="e.g. Software Engineer">
-                                </div>
-                                <div class="col-md-5">
-                                    <label class="form-label">Company</label>
-                                    <input class="form-control form-control-sm" formControlName="company"
-                                        placeholder="e.g. Tech Corp">
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">Duration</label>
-                                    <input class="form-control form-control-sm" formControlName="duration"
-                                        placeholder="2020 - 2023">
+                                <div class="mt-2 text-end">
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                        (click)="removeItem(section, i)">
+                                        Remove
+                                    </button>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-sm btn-outline-primary fw-bold"
-                                (click)="addExperience()">+ Add Experience</button>
-                        </div>
-
-                        <!-- Skills & Summary -->
-                        <h5 class="fw-bold text-secondary mb-3 mt-4 border-bottom pb-2">Additional Information</h5>
-                        <div class="mb-3">
-                            <label class="form-label">Skills (comma separated)</label>
-                            <input class="form-control" formControlName="skills"
-                                placeholder="JavaScript, Angular, HTML, CSS">
-                        </div>
-                        <div class="mb-4">
-                            <label class="form-label">Professional Summary</label>
-                            <textarea class="form-control" formControlName="summary" rows="4"
-                                placeholder="Brief overview of your professional background..."></textarea>
-                        </div>
-
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-success btn-lg fw-bold shadow-sm"
-                                [disabled]="biodataForm.invalid || isSubmitting">
-                                <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status"
-                                    aria-hidden="true"></span>
-                                {{ isSubmitting ? 'Saving...' : 'Save & Generate Biodata' }}
+                            <button type="button" class="btn btn-sm btn-primary" (click)="addItem(section)">
+                                + Add {{ section.section }}
                             </button>
                         </div>
-                    </form>
+                    </div>
+                </form>
+                <!-- ACTION BUTTONS -->
+                <div class="mt-3 d-flex gap-2">
+                    <button class="btn btn-success" (click)="previewServer()">Preview</button>
+                    <button class="btn btn-primary" (click)="saveData()">Save</button>
+                    <button class="btn btn-danger" (click)="downloadPdf()">Download PDF</button>
                 </div>
+
             </div>
         </div>
 
-        <!-- Live Preview Section (Right Side) -->
-        <div class="col-lg-6 d-none d-lg-block">
-            <div class="card shadow-sm border-0 rounded-4 bg-light h-100">
-                <div
-                    class="card-header bg-dark text-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-eye"></i> Live Preview</h5>
-                    <button class="btn btn-sm btn-outline-light" onclick="window.print()">Print/PDF</button>
-                </div>
-                <div class="card-body p-0 overflow-auto" style="max-height: 80vh;">
-                    <!-- Dynamic Template Container -->
-                    <div class="preview-container p-5 m-4 bg-white shadow-lg mx-auto"
-                        style="width: 210mm; min-height: 297mm; transform: scale(0.85); transform-origin: top center;">
+        <!-- LIVE PREVIEW -->
+        <div class="col-12  col-lg-6">
+            <div class="card p-4 shadow-sm bg-light">
 
-                        <!-- Classic Template Layout -->
-                        <div *ngIf="templateId === 'classic'" class="classic-template">
-                            <div class="text-center mb-4 pb-3 border-bottom border-3 border-dark">
-                                <h1 class="display-4 fw-bolder text-uppercase font-serif mb-1">
-                                    {{pDetails.get('fullName')?.value || 'Your Name'}}</h1>
-                                <p class="lead text-muted mb-2">{{pDetails.get('email')?.value}} |
-                                    {{pDetails.get('phone')?.value}} | {{pDetails.get('address')?.value}}</p>
-                            </div>
+                <h4 class="mb-3">Live Preview</h4>
 
-                            <div class="mb-4" *ngIf="biodataForm.get('summary')?.value">
-                                <h4 class="fw-bold text-uppercase border-bottom pb-1 mb-3 font-serif">Professional
-                                    Summary</h4>
-                                <p class="fs-5">{{biodataForm.get('summary')?.value}}</p>
-                            </div>
+                <div class="bg-white p-4 shadow-sm">
 
-                            <div class="mb-4"
-                                *ngIf="experienceControls.length > 0 && experienceControls[0].get('role')?.value">
-                                <h4 class="fw-bold text-uppercase border-bottom pb-1 mb-3 font-serif">Experience</h4>
-                                <div *ngFor="let exp of experienceControls" class="mb-3">
-                                    <div class="d-flex justify-content-between align-items-baseline">
-                                        <h5 class="fw-bold mb-0">{{exp.get('role')?.value}}</h5>
-                                        <span class="text-muted fw-bold">{{exp.get('duration')?.value}}</span>
-                                    </div>
-                                    <p class="fs-5 text-secondary fst-italic">{{exp.get('company')?.value}}</p>
+                    <div *ngFor="let section of formConfig" class="mb-4">
+
+                        <h5 class="border-bottom pb-2">{{ section.section }}</h5>
+
+                        <!-- GROUP PREVIEW -->
+                        <div *ngIf="section.type === 'group'">
+
+                            <div *ngFor="let field of section.fields" class="mb-2">
+
+                                <!-- IMAGE -->
+                                <div *ngIf="field.type === 'file'" class="text-center">
+                                    <img *ngIf="biodataForm.get(section.key)?.get(field.key)?.value as img" [src]="img"
+                                        class="img-thumbnail" style="width:120px; height:150px; object-fit:cover;">
                                 </div>
-                            </div>
 
-                            <div class="mb-4"
-                                *ngIf="educationControls.length > 0 && educationControls[0].get('degree')?.value">
-                                <h4 class="fw-bold text-uppercase border-bottom pb-1 mb-3 font-serif">Education</h4>
-                                <div *ngFor="let edu of educationControls" class="mb-3">
-                                    <div class="d-flex justify-content-between align-items-baseline">
-                                        <h5 class="fw-bold mb-0">{{edu.get('degree')?.value}}</h5>
-                                        <span class="text-muted fw-bold">{{edu.get('year')?.value}}</span>
-                                    </div>
-                                    <p class="fs-5 text-secondary">{{edu.get('institution')?.value}}</p>
+                                <!-- TEXT -->
+                                <div *ngIf="field.type !== 'file'">
+                                    <strong>{{ field.label }}:</strong>
+                                    {{ biodataForm.get(section.key)?.get(field.key)?.value || '-' }}
                                 </div>
+
                             </div>
 
-                            <div class="mb-4" *ngIf="biodataForm.get('skills')?.value">
-                                <h4 class="fw-bold text-uppercase border-bottom pb-1 mb-3 font-serif">Skills</h4>
-                                <p class="fs-5">{{biodataForm.get('skills')?.value}}</p>
-                            </div>
                         </div>
 
-                        <!-- Modern Minimalist Layout -->
-                        <div *ngIf="templateId !== 'classic'" class="modern-template row">
-                            <div class="col-4 bg-primary text-white p-4 h-100 rounded-start" style="min-height: 297mm;">
-                                <h2 class="fw-bold mb-4">{{pDetails.get('fullName')?.value || 'Your Name'}}</h2>
-
-                                <h5 class="fw-bold text-uppercase border-bottom border-light pb-2 mb-3 mt-5">Contact
-                                </h5>
-                                <p class="mb-1"><small>Email:</small><br>{{pDetails.get('email')?.value}}</p>
-                                <p class="mb-1 mt-3"><small>Phone:</small><br>{{pDetails.get('phone')?.value}}</p>
-                                <p class="mb-1 mt-3"><small>Address:</small><br>{{pDetails.get('address')?.value}}</p>
-
-                                <h5 class="fw-bold text-uppercase border-bottom border-light pb-2 mb-3 mt-5">Skills</h5>
-                                <p>{{biodataForm.get('skills')?.value}}</p>
-                            </div>
-
-                            <div class="col-8 p-5">
-                                <div class="mb-5" *ngIf="biodataForm.get('summary')?.value">
-                                    <h4 class="fw-bold text-primary text-uppercase border-bottom pb-2 mb-3">Profile</h4>
-                                    <p class="fs-5">{{biodataForm.get('summary')?.value}}</p>
+                        <!-- ARRAY PREVIEW -->
+                        <div *ngIf="section.type === 'array'">
+                            <div *ngFor="let item of getFormArray(section.key).controls; let i=index">
+                                <div class="fw-bold text-primary">
+                                    {{ section.section }} {{ i + 1 }}
                                 </div>
 
-                                <div class="mb-5">
-                                    <h4 class="fw-bold text-primary text-uppercase border-bottom pb-2 mb-4">Experience
-                                    </h4>
-                                    <div *ngFor="let exp of experienceControls" class="mb-4 position-relative">
-                                        <div class="d-flex justify-content-between">
-                                            <h5 class="fw-bold text-dark mb-1">{{exp.get('role')?.value}}</h5>
-                                            <span
-                                                class="badge bg-light text-secondary border">{{exp.get('duration')?.value}}</span>
-                                        </div>
-                                        <p class="text-primary fw-bold mb-1">{{exp.get('company')?.value}}</p>
-                                    </div>
-                                </div>
-
-                                <div class="mb-5">
-                                    <h4 class="fw-bold text-primary text-uppercase border-bottom pb-2 mb-4">Education
-                                    </h4>
-                                    <div *ngFor="let edu of educationControls" class="mb-4">
-                                        <div class="d-flex justify-content-between">
-                                            <h5 class="fw-bold text-dark mb-1">{{edu.get('degree')?.value}}</h5>
-                                            <span
-                                                class="badge bg-light text-secondary border">{{edu.get('year')?.value}}</span>
-                                        </div>
-                                        <p class="text-primary fw-bold mb-1">{{edu.get('institution')?.value}}</p>
-                                    </div>
+                                <div *ngFor="let field of section.fields">
+                                    • {{ item.get(field.key)?.value || '-' }}
                                 </div>
                             </div>
                         </div>
 
                     </div>
+
                 </div>
+
             </div>
         </div>
+
     </div>
 </div>

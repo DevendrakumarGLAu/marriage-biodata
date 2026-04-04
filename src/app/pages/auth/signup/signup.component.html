@@ -1,0 +1,60 @@
+<div class="signup-container d-flex justify-content-center align-items-center vh-100">
+  
+  <!-- ✅ Increased width -->
+  <div class="signup-card shadow p-4 w-100" style="max-width: 700px;">
+    
+    <h2 class="text-center mb-4 fw-bold text-success">Sign Up</h2>
+
+    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+
+      <!-- ✅ Row wrapper -->
+      <div class="row">
+        
+        <!-- ✅ Dynamic Fields -->
+        <div 
+          *ngFor="let field of formConfig" 
+          class="mb-3 col-12 col-md-6">  <!-- 🔥 key line -->
+
+          <label [for]="field.name" class="form-label">
+            {{ field.label }}
+          </label>
+
+          <input 
+            [type]="field.type"
+            [id]="field.name"
+            [placeholder]="field.placeholder"
+            class="form-control"
+            [formControlName]="field.name"
+            [ngClass]="{
+              'is-invalid': signupForm.get(field.name)?.invalid && signupForm.get(field.name)?.touched
+            }"
+          >
+
+          <div class="invalid-feedback">
+            {{ getErrorMessage(field.name) }}
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Submit -->
+      <button 
+        type="submit" 
+        class="btn btn-success w-100 py-2 fs-5 text-white"
+        [disabled]="signupForm.invalid">
+        Create Account
+      </button>
+
+    </form>
+
+    <!-- Footer -->
+    <div class="text-center mt-3">
+      <span class="text-muted">Already have an account? </span>
+      <a routerLink="/login" class="text-decoration-none fw-bold text-success">
+        Login
+      </a>
+    </div>
+
+  </div>
+</div>
