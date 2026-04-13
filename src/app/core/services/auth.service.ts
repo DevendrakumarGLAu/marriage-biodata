@@ -21,7 +21,7 @@ interface LoginPayload {
 export class AuthService {
   private baseUrl = `${environment.apiUrl}/marriage`;
 
-  constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {}
+  constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) { }
   private authState = new BehaviorSubject<boolean>(
     this.hasToken()
   );
@@ -40,6 +40,9 @@ export class AuthService {
     return this.http.post(`${this.baseUrl}/login`, payload);
   }
 
+  isLoggedIn(): boolean {
+    return !!localStorage.getItem('token');
+  }
   logout(): void {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem('token');
@@ -55,9 +58,9 @@ export class AuthService {
     return null;
   }
 
-   setUser(token: string, userId: number) {
+  setUser(token: string, userId: number) {
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('access_token', token);
+      localStorage.setItem('token', token);
       localStorage.setItem('user_id', userId.toString());
 
       this.authState.next(true); // 🔥 update UI instantly

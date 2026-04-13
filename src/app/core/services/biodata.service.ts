@@ -14,8 +14,8 @@ interface BiodataPayload {
   providedIn: 'root'
 })
 export class BiodataService {
-        private baseUrl = `${environment.apiUrl}/biodata`;
-    
+        private baseUrl = `${environment.apiUrl}/marriage`;
+      // api/v1/marriage/save
 
   constructor(private http: HttpClient) {}
 

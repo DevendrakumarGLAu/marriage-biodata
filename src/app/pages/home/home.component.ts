@@ -66,8 +66,10 @@ export class HomeComponent {
   private router = inject(Router);
 
   useTemplate(tpl: TemplateDef): void {
-    this.router.navigate(['/builder', tpl.id], {
-      queryParams: { type: tpl.type }
-    });
-  }
+  const redirectUrl = `/builder/${tpl.id}?type=${tpl.type}`;
+
+  this.router.navigate(['/login'], {
+    queryParams: { redirectUrl }
+  });
+}
 }
